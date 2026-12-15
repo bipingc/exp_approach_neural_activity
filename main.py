@@ -31,6 +31,11 @@ end_screen = xpy.stimuli.TextScreen("Experiment is over!", "Thank you!")
 for stimulus in (instructions, fixation, practice_done, break_screen, end_screen):
     stimulus.preload()
 
+# Columns of the data file, one row per trial.
+# Expyriment adds subject_id at the front by itself.
+# Must be declared before xpy.control.start(), because exp.data only exists after start().
+exp.add_data_variable_names(["trial", "cued_side", "trial_type", "response", "rt"])
+
 RESPONSES = {
     getattr(xpy.misc.constants, "K_" + config.SAME_KEY_NAME): "same",
     getattr(xpy.misc.constants, "K_" + config.DIFFERENT_KEY_NAME): "different",
@@ -50,8 +55,8 @@ random.shuffle(trials)
 
 for trial_number, (cued_side, trial_type) in enumerate(trials, start=1):
     response, rt = utils.run_trial(exp, fixation, RESPONSES, cued_side, trial_type)
-    print(trial_number, cued_side, trial_type, response, rt)
-print(response, rt)
+    # save one row per trial to data/<file>.xpd
+    exp.data.add([trial_number, cued_side, trial_type, response, rt])
 
 
 
