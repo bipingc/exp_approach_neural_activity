@@ -34,8 +34,7 @@ for stimulus in (instructions, fixation, practice_done, break_screen, end_screen
 # Columns of the data file, one row per trial.
 # Expyriment adds subject_id at the front by itself.
 # Must be declared before xpy.control.start(), because exp.data only exists after start().
-exp.add_data_variable_names(["trial", "cued_side", "trial_type", "response", "rt"])
-
+exp.add_data_variable_names(["trial", "cued_side", "trial_type", "response", "correct", "rt"])
 RESPONSES = {
     getattr(xpy.misc.constants, "K_" + config.SAME_KEY_NAME): "same",
     getattr(xpy.misc.constants, "K_" + config.DIFFERENT_KEY_NAME): "different",
@@ -55,8 +54,10 @@ random.shuffle(trials)
 
 for trial_number, (cued_side, trial_type) in enumerate(trials, start=1):
     response, rt = utils.run_trial(exp, fixation, RESPONSES, cued_side, trial_type)
+    # 1 if the answer matches the trial type, 0 if wrong or no answer ("none")
+    correct = int(response == trial_type)
     # save one row per trial to data/<file>.xpd
-    exp.data.add([trial_number, cued_side, trial_type, response, rt])
+    exp.data.add([trial_number, cued_side, trial_type, response, correct, rt])
 
 
 

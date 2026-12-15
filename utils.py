@@ -150,8 +150,13 @@ def run_trial(exp, fixation, responses, cued_side, trial_type):
     fixation.present()
     exp.clock.wait(config.RETENTION_INTERVAL_MS)
 
-    # Test array stays until F or J is pressed
-    test_canvas.present()
-    key, rt = exp.keyboard.wait(keys=list(responses))
+    # Forget keys pressed before the test screen, so only presses made after it appears count
+    exp.keyboard.clear()
 
-    return responses[key], rt #add return data
+    # Test array stays until F or J is pressed, but at most TEST_ARRAY_MS (2000 ms, as in the paper)
+    test_canvas.present()
+    key, rt = exp.keyboard.wait(keys=list(responses), duration=config.TEST_ARRAY_MS)
+
+    if key is None:   # no key pressed within the time limit
+        return "none", None
+    return responses[key], rt
